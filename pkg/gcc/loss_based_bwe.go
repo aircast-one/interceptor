@@ -42,11 +42,17 @@ type lossBasedBandwidthEstimator struct {
 	log            logging.LeveledLogger
 }
 
-func newLossBasedBWE(initialBitrate int, loggerFactory logging.LoggerFactory) *lossBasedBandwidthEstimator {
+func newLossBasedBWE(initialBitrate, minBitrate, maxBitrate int, loggerFactory logging.LoggerFactory) *lossBasedBandwidthEstimator {
+	if minBitrate <= 0 {
+		minBitrate = 100_000 // 100 kbit default
+	}
+	if maxBitrate <= 0 {
+		maxBitrate = 100_000_000 // 100 mbit default
+	}
 	return &lossBasedBandwidthEstimator{
 		lock:           sync.Mutex{},
-		maxBitrate:     100_000_000, // 100 mbit
-		minBitrate:     100_000,     // 100 kbit
+		maxBitrate:     maxBitrate,
+		minBitrate:     minBitrate,
 		bitrate:        initialBitrate,
 		averageLoss:    0,
 		lastLossUpdate: time.Time{},
